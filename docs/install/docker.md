@@ -147,6 +147,34 @@ To build it yourself on an arm64 host:
 docker build -f deploy/Dockerfile --build-arg BASE_IMAGE=cuda-arm64-base -t voicestudio:cuda-arm64 .
 ```
 
+From a source checkout, `make` builds a two-layer image (`make help` lists
+every target). A **base image** per flavor holds the system and Python
+dependencies and is rebuilt only when `pyproject.toml` or `deploy/` pins
+change; the **app image** adds the current source on top and rebuilds in
+minutes:
+
+| Image | Built from | Tag |
+|---|---|---|
+| CPU base | `deploy/Dockerfile.base`, `FLAVOR=cpu` | `redacid/voicestudio:base-cpu` |
+| GPU base (CUDA 12.8) | `deploy/Dockerfile.base`, `FLAVOR=cuda` | `redacid/voicestudio:base-gpu` |
+| App | `deploy/Dockerfile.app` on a base | `:<version>-cpu` / `:<version>-gpu`, plus `:latest-cpu` / `:latest-gpu` |
+
+```bash
+make docker-base-cpu          # or docker-base-gpu, or docker-base for both
+make docker-app-cpu           # or docker-app-gpu, or docker-app for both
+make docker-build             # both bases, then both app images
+make docker-run-cpu           # run the local image in the foreground (or docker-run-gpu)
+make docker-up FLAVOR=gpu     # run it in the background; docker-logs / docker-stop
+docker login && make docker-push   # push bases and app images to Docker Hub
+```
+
+The run targets publish the UI on `http://localhost:3900` (`PORT=`) with the
+`omnivoice-data` volume. They reuse `OMNIVOICE_API_KEY` from your shell, or
+generate one on first run into the git-ignored `.env`.
+
+Override `IMAGE`, `IMAGE_TAG`, `PLATFORM` (default `linux/amd64`),
+`BASE_FROM_cpu` / `BASE_FROM_gpu` or `DOCKER_BUILD_ARGS` on the command line.
+
 All image variants verify installed dependency versions against
 `deploy/uv-overrides.txt` after installation. The check strips surrounding
 whitespace and line endings before parsing requirements, including with
