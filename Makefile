@@ -1,5 +1,10 @@
 # Maintainer shortcuts; product development uses bun/uv directly.
 # `make help` lists every target.
+-include .env
+export $(shell sed -n 's/^[[:space:]]*\(export[[:space:]]\+\)\?\([A-Za-z_][A-Za-z0-9_]*\)=.*/\2/p' .env 2>/dev/null)
+
+BUN_BIN ?= $(shell command -v bun 2>/dev/null || printf '%s/.bun/bin/bun' "$$HOME")
+export PATH := $(dir $(BUN_BIN)):$(PATH)
 
 .PHONY: help release release-dry release-publish virustotal \
 	setup dev web api \
@@ -45,17 +50,17 @@ help: ## Show this help
 # ── Local run ────────────────────────────────────────────────────────────
 
 setup: ## Install JS deps and prepare the Python backend (run once)
-	bun install
-	bun run setup:api
+	"$(BUN_BIN)" install
+	"$(BUN_BIN)" run setup:api
 
 dev: ## Run the Electron desktop app with hot reload
-	bun run dev
+	"$(BUN_BIN)" run dev
 
 web: ## Run backend (:3900) + renderer in a browser (:3901)
-	bun run dev:web
+	"$(BUN_BIN)" run dev:web
 
 api: ## Run only the backend API with auto-reload (:3900)
-	bun run dev:api
+	"$(BUN_BIN)" run dev:api
 
 # ── Docker images ────────────────────────────────────────────────────────
 

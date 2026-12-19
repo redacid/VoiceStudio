@@ -191,3 +191,5 @@ backend/assets/samples/demo/dubbing/*.src.wav
 
 # make runpod-*: the managed pod id and its backend key
 .runpod.json
+/.serena/
+/.idea/
